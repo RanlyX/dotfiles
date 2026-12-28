@@ -18,7 +18,7 @@ ZSH_MANAGERS_DIR="${ZSH_MANAGERS_DIR:-$ZSH_DATA_HOME/managers}"
 ZSH_PLUGINS_DIR="${ZSH_PLUGINS_DIR:-$ZSH_DATA_HOME/plugins}"
 ZSH_THEMES_DIR="${ZSH_THEMES_DIR:-$ZSH_DATA_HOME/themes}"
 # * Config configuration
-ZDOTDIR="${ZDOTDIR:-$XDG_CONFIG_HOME/shell/zsh}"
+ZDOTDIR="$XDG_CONFIG_HOME/shell/zsh"
 ZEXTENSIONSDIR="${ZEXTENSIONSDIR:-$ZDOTDIR/extensions}"
 ZMANAGERSDIR="${ZMANAGERSDIR:-$ZEXTENSIONSDIR/managers}"
 ZPLUGINSDIR="${ZPLUGINSDIR:-$ZEXTENSIONSDIR/plugins}"
@@ -44,3 +44,5 @@ export GPG_TTY=$(tty)
 # ---------- PATH ----------
 # Personal binaries/scripts
 export PATH="$HOME/.local/bin:$PATH"
+
+eval "$(~/.local/bin/mise activate zsh)"
