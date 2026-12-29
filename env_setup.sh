@@ -1,51 +1,77 @@
 #!/usr/bin/env bash
 
-echo "===== Install 'git' and 'wget'... ====="
-sudo apt update \
-&& sudo apt install -y git wget
+source "./logger.sh" || exit 1
 
-export CHEZMOI_VERSION=$(git ls-remote --tags --refs --sort=-v:refname https://github.com/twpayne/chezmoi | sed 's|.*refs/tags/v||' | head -n 1)
-echo "===== Download chezmoi ${CHEZMOI_VERSION}... ====="
-wget "https://github.com/twpayne/chezmoi/releases/download/v${CHEZMOI_VERSION}/chezmoi_${CHEZMOI_VERSION}_linux_amd64.deb"
+PKG_LIST=(
+    "git"
+    "wget"
+)
 
-echo "===== Install chezmoi ${CHEZMOI_VERSION}... ====="
-sudo dpkg -i chezmoi_${CHEZMOI_VERSION}_linux_amd64.deb \
-&& rm chezmoi_${CHEZMOI_VERSION}_linux_amd64.deb
+ALREADY_UPDATE=false
 
-if command -v chezmoi &> /dev/null; then
-    chezmoi init --apply git@github.com:RanlyX/dotfiles.git
-else
-    echo 'Error, do not install "chezmoi" yet!'
-    exit 1
-fi
+packageIsNotInstall() {
+    local package=$1
+    local status
+    status=$(dpkg-query -W -f='${db:Status-Status}' "${package}" 2>/dev/null)
+    [[ "${status}" != "installed" ]]
+}
 
-# Create link from config
-createLink() {
-    local src=$1
-    local dst=$2
-    if [[ ! -L "$dst"  ]]; then
-        if [[ -f "$src" ]]; then
-	    echo "Creating symlink for $(basename $dst)..."
-            ln -sf "$src" "$dst"
+installPackage() {
+    local package=$1
+    if packageIsNotInstall "${package}"; then
+        if [[ "${ALREADY_UPDATE}" == false ]]; then
+            logInfo "--- Run apt update ---"
+            sudo apt-get update
+            ALREADY_UPDATE=true
         fi
+        logInfo "--- Install ${package} ---"
+        sudo apt-get install -y "${package}"
+    else
+        logInfo "--- ${package} is already installed, skip ---"
     fi
 }
 
-CONF_HOME="$HOME/.config"
+installPackages() {
+    logInfo "=== Install packages by apt command ==="
+    local package
+    for package in "${PKG_LIST[@]}"; do
+        installPackage "${package}"
+    done
+}
 
-# Shell
-SHELL_CONF_HOME="$CONF_HOME/shell"
-# Bash
-BASH_CONF_HOME="$SHELL_CONF_HOME/bash"
-createLink "$BASH_CONF_HOME/profile" "$HOME/.profile"
-# Zsh
-ZSH_CONF_HOME="$SHELL_CONF_HOME/zsh"
-createLink "$ZSH_CONF_HOME/zshenv" "$HOME/.zshenv"
+getChezmoiLatestVersion() {
+    git ls-remote --tags --refs --sort=-v:refname https://github.com/twpayne/chezmoi | sed 's|.*refs/tags/v||' | head -n 1
+}
 
-# Git
-GIT_CONF_HOME="$CONF_HOME/git"
-createLink "$GIT_CONF_HOME/gitconfig" "$HOME/.gitconfig"
+installChezmoi() {
+    logInfo "=== Install chezmoi ==="
+    
+    logInfo "--- Get chezmoi latest version ---"
+    export CHEZMOI_VERSION=$(getChezmoiLatestVersion)
+    if [ -z ${CHEZMOI_VERSION} ]; then
+        logError "Cannot get chezmoi latest version! Terminate install!"
+        exit 1
+    fi
+    
+    echo "--- Download chezmoi ${CHEZMOI_VERSION} ---"
+    wget "https://github.com/twpayne/chezmoi/releases/download/v${CHEZMOI_VERSION}/chezmoi_${CHEZMOI_VERSION}_linux_amd64.deb"
+    
+    echo "--- Install chezmoi ${CHEZMOI_VERSION} ---"
+    sudo dpkg -i chezmoi_${CHEZMOI_VERSION}_linux_amd64.deb \
+    && rm chezmoi_${CHEZMOI_VERSION}_linux_amd64.deb
 
-# Tmux
-TMUX_CONF_HOME="$CONF_HOME/tmux"
-createLink "$TMUX_CONF_HOME/tmux.conf" "$HOME/.tmux.conf"
+    echo "--- Initial chezmoi ---"
+    if command -v chezmoi &> /dev/null; then
+        chezmoi init --apply git@github.com:RanlyX/dotfiles.git
+    else
+        echo 'Error, do not install "chezmoi" yet!'
+        exit 1
+    fi
+}
+
+main() {
+    installPackages
+    installChezmoi
+}
+
+main "$@"
