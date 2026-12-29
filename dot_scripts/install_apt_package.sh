@@ -17,7 +17,7 @@ _packageIsNotInstall() {
     [[ "${status}" != "installed" ]]
 }
  
-installPackage() {
+_installPackage() {
     local package=$1
     if _packageIsNotInstall "${package}"; then
         if [[ "${_APT_ALREADY_UPDATE}" == false ]]; then
