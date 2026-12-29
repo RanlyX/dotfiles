@@ -20,7 +20,7 @@ PKG_LIST=(
 )
 
 main() {
-    installPackages "${PKG_LIST}"
+    installPackages "${PKG_LIST[@]}"
 }
 
 main
