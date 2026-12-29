@@ -43,6 +43,7 @@ installPackage() {
 }
 
 installPackages() {
+    logInfo "=== Install packages by apt command ==="
     local package
     for package in "${PKG_LIST[@]}"; do
         installPackage "${package}"
@@ -50,7 +51,6 @@ installPackages() {
 }
 
 main() {
-    logInfo "=== Install packages by apt command ==="
     installPackages
 }
 
