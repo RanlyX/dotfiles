@@ -1,13 +1,8 @@
 # ~/.zshenv
+# Entry point only: point zsh at ~/.config/shell/zsh, then load the real file.
 
-if [[ -z "$XDG_CONFIG_HOME" ]]; then
-	export XDG_CONFIG_HOME="$HOME/.config"
-fi
+export ZDOTDIR="${XDG_CONFIG_HOME:-$HOME/.config}/shell/zsh"
 
-if [[ -d "$XDG_CONFIG_HOME" ]]; then
-	export ZDOTDIR="$XDG_CONFIG_HOME/shell/zsh"
-fi
-
-if [[ -f "$ZDOTDIR/.zshenv" ]]; then
-    source "$ZDOTDIR/.zshenv"
+if [[ -r "$ZDOTDIR/zshenv" ]]; then
+    source "$ZDOTDIR/zshenv"
 fi

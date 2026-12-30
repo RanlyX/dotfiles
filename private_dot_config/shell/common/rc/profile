@@ -1,29 +1,22 @@
-# Common settings
+# Common settings, POSIX syntax: usable from both bash and zsh
 
-# Opt
-export OPT=$OPT:/opt/go/bin
+# OPT
+export OPT=/opt/eclipse
 export OPT=$OPT:/opt/maven/bin
 export OPT=$OPT:/opt/gradle/bin
-export OPT=$OPT:/opt/eclipse
-export OPT=$OPT:/opt/Postman
-export OPT=$OPT:/opt/intellij/bin
 export OPT=$OPT:/opt/nvim/bin
+export OPT=$OPT:/opt/Postman
+#export OPT=$OPT:/opt/go/bin
+#export OPT=$OPT:/opt/intellij/bin
 
-# Path
-export PATH=$PATH:$HOME/.local/bin
+# JAVA HOME (left alone if already set, or if mise is installed)
+if [ -z "$JAVA_HOME" ] && ! command -v mise >/dev/null 2>&1 \
+    && command -v java >/dev/null 2>&1; then
+    export JAVA_HOME=$(dirname $(dirname $(readlink -f $(command -v java))))
+fi
+
+# PATH
 export PATH=$PATH:$OPT
 
 # Terminal
 #export TERM=xterm-256color
-
-# Java
-#export JAVA_HOME=$(dirname $(dirname $(readlink -f $(which java))))
-
-# Proxy
-[ -f ~/.shrc/rc/proxy ] && source ~/.shrc/rc/proxy
-[ -f ~/.shrc/alias/proxy.alias ] && source ~/.shrc/alias/proxy.alias
-
-# Alias
-[ -f ~/.shrc/alias/ssh.alias ] && source ~/.shrc/alias/ssh.alias 
-[ -f ~/.shrc/alias/anydesk.alias ] && source ~/.shrc/alias/anydesk.alias 
-

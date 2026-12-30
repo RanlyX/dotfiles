@@ -1,4 +1,6 @@
-# Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.config/zsh//.zshrc.
+# ~/.config/shell/zsh/.zshrc
+
+# Enable Powerlevel10k instant prompt. Should stay close to the top of this file.
 # Initialization code that may require console input (password prompts, [y/n]
 # confirmations, etc.) must go above this block; everything else may go below.
 if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
@@ -6,138 +8,102 @@ if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]
 fi
 
 # =========================================================
-# Init XDG and Zsh directorys
+# Directories
 # =========================================================
 
-if [[ ! -d "${XDG_CONFIG_HOME}" ]]; then
-    mkdir -p "${XDG_CONFIG_HOME}"
-fi
-
-if [[ ! -d "${XDG_CACHE_HOME}" ]]; then
-    mkdir -p "${XDG_CACHE_HOME}"
-fi
-
-if [[ ! -d "${XDG_DATA_HOME}" ]]; then
-    mkdir -p "${XDG_DATA_HOME}"
-fi 
-
-if [[ ! -d "${XDG_STATE_HOME}" ]]; then
-    mkdir -p "${XDG_STATE_HOME}"
-fi
-
-if [[ ! -d "${ZSH_CACHE_HOME}" ]]; then
-    mkdir -p "${ZSH_CACHE_HOME}"
-fi
-
-if [[ ! -d "${ZSH_STATE_HOME}" ]]; then
-    mkdir -p "${ZSH_STATE_HOME}"
-fi
-
-if [[ ! -d "${ZSH_DATA_HOME}" ]]; then
-    mkdir -p "${ZSH_DATA_HOME}"
-fi
+[[ -d "$ZSH_CACHE_HOME" ]] || mkdir -p "$ZSH_CACHE_HOME"
+[[ -d "$ZSH_DATA_HOME" ]] || mkdir -p "$ZSH_DATA_HOME"
 
 # =========================================================
 # History
 # =========================================================
 
-HISTFILE="$ZSH_STATE_HOME/history"
-HISTSIZE=100000
-SAVEHIST=100000
-
-setopt APPEND_HISTORY
-setopt SHARE_HISTORY
-setopt HIST_IGNORE_DUPS
-setopt HIST_IGNORE_SPACE
-setopt HIST_EXPIRE_DUPS_FIRST
-setopt HIST_FIND_NO_DUPS
+# Set explicitly: macOS's /etc/zshrc would otherwise put it in $ZDOTDIR.
+# Size and options come from Oh My Zsh (lib/history.zsh).
+HISTFILE="$HOME/.zsh_history"
 
 # =========================================================
-# Shell behaviour
+# Plugins and theme (plugin manager, also runs compinit)
 # =========================================================
 
-setopt AUTOCD
-setopt NOBEEP
-setopt NUMERIC_GLOB_SORT  # sort file10 after file9, not after file1
+source "$ZEXTENSIONSDIR/extensions.zsh"
 
 # =========================================================
-# Smart directory navigation & lf
+# Aliases and common settings
 # =========================================================
 
-#LF_ICONS=$(cat ~/.config/lf/icons | tr '\n' ':')
-#export LF_ICONS
+source "$ZDOTDIR/aliases.zsh"
+#source "$ZDOTDIR/aliases.extra.zsh"
 
-# Initialize zoxide
-#eval "$(zoxide init zsh)"
-
-# =========================================================
-# Completion
-# =========================================================
-
-# # Load completion system
-# autoload -Uz compinit
-
-# # Initialize completion with cached metadata file
-# compinit -d "$ZSH_CACHE_HOME/zcompdump"
-
-# Enable interactive completion menu selection
-zstyle ':completion:*' menu select
-
-# Make completion case-insensitive
-# Example: "doc" can complete to "Documents"
-zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'  # lowercase input matches upper and lower
+SHELL_COMMON_DIR="$XDG_CONFIG_HOME/shell/common"
+[[ -f "$SHELL_COMMON_DIR/alias/ssh.alias" ]] && source "$SHELL_COMMON_DIR/alias/ssh.alias"
+#[[ -f "$SHELL_COMMON_DIR/alias/proxy.alias" ]] && source "$SHELL_COMMON_DIR/alias/proxy.alias"
+#[[ -f "$SHELL_COMMON_DIR/alias/anydesk.alias" ]] && source "$SHELL_COMMON_DIR/alias/anydesk.alias"
+[[ -f "$SHELL_COMMON_DIR/rc/profile" ]] && source "$SHELL_COMMON_DIR/rc/profile"
 
 # =========================================================
-# Fuzzy finder
+# fzf
 # =========================================================
 
-# macOS / Homebrew (Apple Silicon)
-if [[ -f /opt/homebrew/opt/fzf/shell/key-bindings.zsh ]]; then
-  source /opt/homebrew/opt/fzf/shell/key-bindings.zsh
-  source /opt/homebrew/opt/fzf/shell/completion.zsh
+if [[ -f "$HOME/.fzf.zsh" ]]; then
+  # Installed from git (~/.fzf)
+  source "$HOME/.fzf.zsh"
+else
+  # Homebrew (Apple Silicon, Intel), Arch, Ubuntu packages
+  for _dir in /opt/homebrew/opt/fzf/shell /usr/local/opt/fzf/shell \
+              /usr/share/fzf /usr/share/doc/fzf/examples; do
+    if [[ -f "$_dir/key-bindings.zsh" ]]; then
+      source "$_dir/key-bindings.zsh"
+      [[ -f "$_dir/completion.zsh" ]] && source "$_dir/completion.zsh"
+      break
+    fi
+  done
+  unset _dir
 fi
 
-# macOS / Homebrew (Intel)
-if [[ -f /usr/local/opt/fzf/shell/key-bindings.zsh ]]; then
-  source /usr/local/opt/fzf/shell/key-bindings.zsh
-  source /usr/local/opt/fzf/shell/completion.zsh
-fi
-
-# Arch
-if [[ -f /usr/share/fzf/key-bindings.zsh ]]; then
-  source /usr/share/fzf/key-bindings.zsh
-  source /usr/share/fzf/completion.zsh
-fi
-
-# Ubuntu
-if [[ -f /usr/share/doc/fzf/examples/key-bindings.zsh ]]; then
-  source /usr/share/doc/fzf/examples/key-bindings.zsh
-  source /usr/share/doc/fzf/examples/completion.zsh
-fi
-
-# =========================================================
-# Modular Config Files
-# =========================================================
-
-# fzf configuration
+# Optional: needs fd (Ubuntu calls it fdfind) and bat
 #source "$ZDOTDIR/fzf.zsh"
-
-# Aliases
-#source "$ZDOTDIR/aliases.zsh"
-
-# Custom keybindings
+# Optional: needs zsh-vi-mode and zsh-history-substring-search
 #source "$ZDOTDIR/bindings.zsh"
 
-# Plugins and plugin manager
-source "${ZEXTENSIONSDIR}/extensions.zsh"
-
 # =========================================================
-# Node / NVM
+# Prompt
 # =========================================================
 
+# To customize prompt, run `p10k configure` or edit $ZDOTDIR/.p10k.zsh.
+[[ ! -f "$ZDOTDIR/.p10k.zsh" ]] || source "$ZDOTDIR/.p10k.zsh"
+
+# =========================================================
+# Tools
+# =========================================================
+
+# nvm: nvm.sh is slow, so only load it the first time `nvm` is used.
+# The default node version is put on PATH directly, so node/npm work at once.
 export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && source "$NVM_DIR/nvm.sh"
-[ -s "$NVM_DIR/bash_completion" ] && source "$NVM_DIR/bash_completion"
+_load_nvm() {
+  unfunction nvm 2>/dev/null
+  [[ -s "$NVM_DIR/nvm.sh" ]] && source "$NVM_DIR/nvm.sh" "$@"
+  [[ -s "$NVM_DIR/bash_completion" ]] && source "$NVM_DIR/bash_completion"
+}
+() {
+  local ver dirs
+  [[ -s "$NVM_DIR/nvm.sh" ]] || return 0
+  [[ -r "$NVM_DIR/alias/default" ]] && ver="$(<$NVM_DIR/alias/default)"
+  ver="${ver#v}"
+  # Newest installed version matching the default alias, e.g. 22 -> v22.23.2
+  [[ -n "$ver" ]] && dirs=("$NVM_DIR/versions/node/v$ver"(N/) "$NVM_DIR/versions/node/v$ver".*(N/nOn))
+  if (( $#dirs )); then
+    export NVM_BIN="$dirs[1]/bin" NVM_INC="$dirs[1]/include/node"
+    path=("$NVM_BIN" $path)
+    nvm() { _load_nvm --no-use; nvm "$@"; }
+  else
+    # Aliases such as lts/* or node: let nvm resolve them
+    _load_nvm
+  fi
+}
 
-# To customize prompt, run `p10k configure` or edit ~/.config/shell/zsh/.p10k.zsh.
-[[ ! -f "${ZDOTDIR}/.p10k.zsh" ]] || source "${ZDOTDIR}/.p10k.zsh"
+# Keep ~/.local/bin ahead of nvm's bin directory
+path=("$HOME/.local/bin" $path)
+
+# zoxide (j to jump)
+(( $+commands[zoxide] )) && eval "$(zoxide init zsh --cmd j)"

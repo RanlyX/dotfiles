@@ -22,9 +22,7 @@ SHELL_CONF_HOME="$CONF_HOME/shell"
 BASH_CONF_HOME="$SHELL_CONF_HOME/bash"
 createLink "$BASH_CONF_HOME/profile" "$HOME/.profile"
 #createLink "$BASH_CONF_HOME/bashrc" "$HOME/.bashrc"
-# Zsh
-ZSH_CONF_HOME="$SHELL_CONF_HOME/zsh"
-createLink "$ZSH_CONF_HOME/zshenv" "$HOME/.zshenv"
+# Zsh: ~/.zshenv is managed by chezmoi (dot_zshenv), no link needed
 
 # Git
 GIT_CONF_HOME="$CONF_HOME/git"

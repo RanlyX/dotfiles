@@ -1,9 +1,9 @@
 ZSH_PLUGINS=(
     "zsh-users/zsh-completions"
     "zsh-users/zsh-autosuggestions"
-    "zsh-users/zsh-history-substring-search"
-    #"zsh-users/zsh-syntax-highlighting"
-    "zdharma-continuum/fast-syntax-highlighting"
+    "zsh-users/zsh-syntax-highlighting"  # keep last
+    #"zsh-users/zsh-history-substring-search"
+    #"zdharma-continuum/fast-syntax-highlighting"
 )
 
 OMZ_PLUGINS=(

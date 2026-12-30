@@ -19,6 +19,7 @@ ZSH_CUSTOM_THEMES_DIR="${ZSH_CUSTOM_DIR}/themes"
 
 # Plugin list
 plugins=(
+	docker
 	git
 	z
 )

@@ -1,4 +1,4 @@
-# ~/.config/zsh/.zshenv
+# ~/.config/shell/zsh/zshenv (sourced by ~/.zshenv)
 
 # ---------- Environment variable ----------
 # XDG configuration
@@ -24,25 +24,22 @@ ZMANAGERSDIR="${ZMANAGERSDIR:-$ZEXTENSIONSDIR/managers}"
 ZPLUGINSDIR="${ZPLUGINSDIR:-$ZEXTENSIONSDIR/plugins}"
 ZTHEMESDIR="${ZTHEMESDIR:-$ZEXTENSIONSDIR/themes}"
 
-
-
-# ---------- Editor ----------
-# Default editor used by git, crontab, etc.
-export EDITOR="vim"
-export VISUAL="vim"
-
-# ---------- Pager ----------
-if command -v bat >/dev/null 2>&1; then
-  export MANPAGER="bat -l man -p"
-elif command -v batcat >/dev/null 2>&1; then
-  export MANPAGER="batcat -l man -p"
-fi
-
-# ---------- GPG ----------
-export GPG_TTY=$(tty)
+# ---------- Completion ----------
+# Ubuntu's /etc/zsh/zshrc runs compinit too; Oh My Zsh already does it.
+skip_global_compinit=1
 
 # ---------- PATH ----------
-# Personal binaries/scripts
-export PATH="$HOME/.local/bin:$PATH"
+# Drop duplicate entries automatically
+typeset -U path PATH
+path=("$HOME/.local/bin" $path)
+export PATH
 
-eval "$(~/.local/bin/mise activate zsh)"
+# mise (only on machines that have it)
+if [[ -x "$HOME/.local/bin/mise" ]]; then
+  eval "$("$HOME/.local/bin/mise" activate zsh)"
+fi
+
+# ---------- Optional (not enabled) ----------
+#export EDITOR="vim"
+#export VISUAL="vim"
+#export MANPAGER="bat -l man -p"
