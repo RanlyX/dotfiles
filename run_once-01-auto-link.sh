@@ -28,7 +28,6 @@ createLink "$BASH_CONF_HOME/profile" "$HOME/.profile"
 GIT_CONF_HOME="$CONF_HOME/git"
 createLink "$GIT_CONF_HOME/gitconfig" "$HOME/.gitconfig"
 
-# Tmux
-TMUX_CONF_HOME="$CONF_HOME/tmux"
-createLink "$TMUX_CONF_HOME/tmux.conf" "$HOME/.tmux.conf"
+# Tmux: reads ~/.config/tmux/tmux.conf by itself (>= 3.2). Do not link
+# ~/.tmux.conf as well: recent versions load both files.
 
