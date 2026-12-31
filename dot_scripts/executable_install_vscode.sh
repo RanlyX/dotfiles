@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Install Visual Studio Code from Microsoft's official apt repository.
-# chezmoi run_once script: takes no options and asks no questions (sudo may ask for a password).
+# Run from install_menu.sh: takes no options and asks no questions (sudo may ask for a password).
 #
 # - Runs on Ubuntu and Debian (amd64, arm64, armhf); other systems are skipped.
 # - Skipped in WSL, where VS Code should be installed on Windows instead.

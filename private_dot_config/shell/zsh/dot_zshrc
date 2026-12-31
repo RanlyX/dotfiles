@@ -107,3 +107,12 @@ path=("$HOME/.local/bin" $path)
 
 # zoxide (j to jump)
 (( $+commands[zoxide] )) && eval "$(zoxide init zsh --cmd j)"
+
+# sshm completion
+(( $+commands[sshm] )) && eval "$(_SSHM_COMPLETE=zsh_source sshm)"
+
+# SDKMAN (must stay at the end of this file)
+export SDKMAN_DIR="$HOME/.sdkman"
+if [[ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]]; then
+  source "$SDKMAN_DIR/bin/sdkman-init.sh"
+fi

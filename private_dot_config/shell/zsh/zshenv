@@ -31,6 +31,8 @@ skip_global_compinit=1
 # ---------- PATH ----------
 # Drop duplicate entries automatically
 typeset -U path PATH
+[[ -r "$HOME/.cargo/env" ]] && source "$HOME/.cargo/env"
+[[ -d "$HOME/.opencode/bin" ]] && path=("$HOME/.opencode/bin" $path)
 path=("$HOME/.local/bin" $path)
 export PATH
 
