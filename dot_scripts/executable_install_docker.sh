@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Install Docker Engine from Docker's official apt repository.
-# chezmoi run_once script: takes no options and asks no questions (sudo may ask for a password).
+# Run from install_menu.sh: takes no options and asks no questions (sudo may ask for a password).
 #
 # - Runs on Ubuntu and Debian; other systems are skipped.
 # - Removes conflicting distribution packages (docker.io, containerd, runc, ...).
